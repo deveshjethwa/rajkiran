@@ -1,58 +1,151 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RajKiran Tailors & Boutique
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Business management system and website for a ladies tailoring boutique. It covers:
 
-## About Laravel
+- a public website
+- an admin back office
+- a customer portal
+- a staff (tailor) portal
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Built with Laravel 13, PHP 8.4, MySQL 8, Tailwind CSS v4, Alpine.js and Chart.js.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Area | What it does |
+| --- | --- |
+| Public website | Home, about, services, design gallery with enquiries, contact form, online appointment booking with live slot availability, legal pages. All content is managed from the admin panel. |
+| Customers | Profiles with auto-generated IDs, search, portal accounts linked by phone number, order and payment history. |
+| Measurements | Template-based fields plus custom fields, inch/cm conversion, full history (a new record is created each time and older ones are never overwritten), side-by-side comparison, printable PDF. |
+| Orders | Multi-garment orders, design and measurement linking, reference images, priority, trial and delivery dates, an 11-step status flow with a timeline, tailor assignment, work notes with progress %, and a printable receipt. |
+| Billing | Automatic invoices (financial-year numbering), GST (intra-state CGST+SGST or inter-state IGST), flat or % discounts, advance and partial payments, overpayment prevention, PDF invoices and receipts. All maths is done in paise. |
+| Appointments | Configurable hours, slot length, capacity and closed days. Pending and confirmed bookings both hold their slot, so a slot can't be double-booked. Approve, reject, reschedule, calendar view, and WhatsApp reminders the day before. |
+| WhatsApp | WhatsApp Business Cloud API with queued sending, editable templates (with optional Meta-approved template names), and delivery/read tracking through a signed webhook. Without API credentials, every message falls back to a click-to-chat link. A message is only marked *Delivered* when WhatsApp confirms it. |
+| Inventory | Fabrics, laces and materials with stock in/out/adjustment history, suppliers, and low-stock alerts. |
+| Reports | Daily/monthly/yearly sales, orders (all, pending, delivered, cancelled), payments, outstanding balances, categories and staff performance. Each report exports to PDF and Excel. |
+| Roles | Super Admin, Admin, Staff (per-module permissions) and Customer. Customers only ever see their own data, and staff only see orders assigned to them. |
 
-## Learning Laravel
+## Requirements
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.4 with the `gd`, `mbstring`, `pdo_mysql` and `zip` extensions
+- Composer 2
+- MySQL 8 (or MariaDB 10.6+)
+- Node.js 20+ and npm
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <repository-url> rajkiran && cd rajkiran
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Edit `.env`:
 
-## Contributing
+```dotenv
+APP_URL=http://rajkiran.test
+APP_TIMEZONE=Asia/Kolkata
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+DB_DATABASE=rajkiran_tailors
+DB_USERNAME=your_user
+DB_PASSWORD=your_password
 
-## Code of Conduct
+ADMIN_NAME="Super Admin"
+ADMIN_EMAIL=admin@rajkiran.test
+ADMIN_PASSWORD=choose-a-strong-password
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Create the database, then run:
 
-## Security Vulnerabilities
+```bash
+php artisan migrate --seed
+php artisan storage:link
+npm run build
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The seeders create:
 
-## License
+- the super-admin account from `ADMIN_*` in `.env`
+- garment categories and services
+- measurement templates (Blouse, Gown, Lehenga, Kurti, Salwar Suit, Pant/Palazzo)
+- the About, Privacy and Terms pages
+- the default WhatsApp message templates
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+No demo customers or orders are created.
+
+Sign in at `/login` with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Then fill in **Settings** (shop details, contact, GST, appointment hours, WhatsApp) before going live.
+
+## Running locally
+
+```bash
+composer run dev   # web server, queue worker, logs and Vite together
+```
+
+With Laravel Herd, the site is served at `http://rajkiran.test`. You then only need `npm run dev` and `php artisan queue:work`.
+
+## Background processes (production)
+
+WhatsApp messages are sent through the queue, and appointment reminders through the scheduler. Both must run in production.
+
+**Queue worker** (keep it running with Supervisor or systemd):
+
+```bash
+php artisan queue:work --tries=3 --max-time=3600
+```
+
+**Scheduler** (cron entry):
+
+```cron
+* * * * * cd /path/to/rajkiran && php artisan schedule:run >> /dev/null 2>&1
+```
+
+The scheduler runs `appointments:remind` every day at 10:00. You can also run it by hand: `php artisan appointments:remind --date=2026-12-24`.
+
+## WhatsApp Business Cloud API setup
+
+1. Create an app in Meta for Developers and add the **WhatsApp** product.
+2. Generate a permanent System User access token with the `whatsapp_business_messaging` permission.
+3. In **Admin → Settings → Notifications & WhatsApp**, enter:
+   - the Phone number ID
+   - the access token
+   - the app secret
+   - a verify token of your choice
+
+   The token and secret are stored encrypted.
+4. In Meta, set the webhook callback URL to `https://your-domain/webhooks/whatsapp` (shown on the settings page), use the same verify token, and subscribe to the `messages` field.
+5. Outside the 24-hour customer-service window, WhatsApp only accepts approved templates. Create them in Meta Business Manager and enter each template name under **WhatsApp → Message templates**. Body variables `{{1}}, {{2}}…` are filled from the placeholders, in the order they appear in your message.
+
+Until credentials are saved, every notification is logged with a **Send** button that opens WhatsApp with the message pre-filled.
+
+## Testing
+
+The tests use a separate MySQL database, `rajkiran_tailors_test` (see `phpunit.xml`). Create it once, then run:
+
+```bash
+php artisan test
+```
+
+The suite covers:
+
+- authentication and role/permission access
+- customer data isolation
+- GST and discount calculations
+- payment overpayment prevention and invoice sync
+- appointment double-booking prevention
+- measurement history
+- PDF and Excel generation
+- WhatsApp fallback and webhook handling
+- rendering every admin, customer and staff screen
+
+## Deployment checklist
+
+- `APP_ENV=production`, `APP_DEBUG=false`, HTTPS `APP_URL`
+- `composer install --no-dev --optimize-autoloader`
+- `npm ci && npm run build`
+- `php artisan migrate --force`
+- `php artisan storage:link`
+- `php artisan config:cache route:cache view:cache`
+- Queue worker and scheduler running (see above)
+- Writable `storage/` and `bootstrap/cache/`
+- Regular backups of the database and `storage/app/public` (uploaded designs, logos and order images)

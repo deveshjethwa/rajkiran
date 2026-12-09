@@ -33,7 +33,7 @@ enum AppointmentStatus: string
      */
     public static function blocking(): array
     {
-        return [self::Confirmed];
+        return [self::Pending, self::Confirmed];
     }
 
     /**
