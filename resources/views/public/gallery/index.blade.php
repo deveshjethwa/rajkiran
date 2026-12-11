@@ -11,7 +11,7 @@
     ])
 
     <section class="mx-auto max-w-7xl px-6 py-14">
-        <div class="-mx-6 mb-6 flex gap-2 overflow-x-auto px-6 pb-2">
+        <div class="no-scrollbar -mx-6 mb-6 flex gap-2 overflow-x-auto px-6 pb-2">
             <a href="{{ route('gallery.index') }}" @class(['btn btn-sm shrink-0', 'btn-primary' => ! $category, 'btn-outline' => $category])>All</a>
             @foreach($categories as $c)
                 <a href="{{ route('gallery.category', $c) }}" @class(['btn btn-sm shrink-0', 'btn-primary' => $category?->is($c), 'btn-outline' => ! $category?->is($c)])>{{ $c->name }}</a>
@@ -39,6 +39,31 @@
                 @endforeach
             </div>
             <div class="mt-12">{{ $designs->links() }}</div>
+        @elseif($category && ! request()->filled('q') && ! request()->boolean('featured'))
+            {{-- Category without designs yet: illustrated invitation --}}
+            <div class="card grid items-center gap-10 overflow-hidden p-0 md:grid-cols-[0.8fr_1.2fr]" data-reveal>
+                <x-image :src="$category->image ? Storage::disk('public')->url($category->image) : null" :alt="$category->name" :art="$category->name" class="aspect-[3/4] w-full" />
+                <div class="p-8 md:pr-14">
+                    <p class="eyebrow">{{ $category->name }}</p>
+                    <h2 class="section-title mt-3">Made for you, <em class="text-blush-700">not off a rack</em></h2>
+                    <p class="mt-5 text-ink-500">{{ $category->description ?: $category->tagline }}</p>
+                    <p class="mt-3 text-ink-500">Photos of our {{ \Illuminate\Support\Str::lower($category->name) }} work are on their way. Bring your fabric or a reference picture and we'll create it to your measurements.</p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <a href="{{ route('appointments.create') }}" class="btn btn-primary" data-magnetic><x-icon name="calendar-check" /> Book a consultation</a>
+                        @if($settings->whatsappNumber())
+                            <a href="{{ \App\Support\WhatsAppLink::shop('Hello! I would like to enquire about '.$category->name.' stitching.') }}" target="_blank" rel="noopener" class="btn btn-whatsapp"><x-icon name="message-circle" /> Send a reference</a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @elseif(! $category && ! request()->filled('q') && ! request()->boolean('featured') && $categories->isNotEmpty())
+            {{-- Gallery not stocked yet: show the styles we stitch, illustrated --}}
+            <p class="mb-8 text-center text-ink-500">Photos of our latest work are on their way. Meanwhile, explore the styles we stitch.</p>
+            <div class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+                @foreach($categories as $c)
+                    @include('partials.category-card', ['category' => $c, 'index' => $loop->index])
+                @endforeach
+            </div>
         @else
             <div class="card"><x-empty-state icon="images" title="No designs found" message="Try a different search, or share your own reference with us on WhatsApp.">
                 <a href="{{ route('gallery.index') }}" class="btn btn-outline">View all designs</a>

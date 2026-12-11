@@ -23,7 +23,7 @@
                 <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach($group['services'] as $service)
                         <a href="{{ route('services.show', $service) }}" class="card group overflow-hidden transition hover:-translate-y-1 hover:shadow-soft">
-                            <x-image :src="$service->image ? Storage::disk('public')->url($service->image) : null" :alt="$service->name" class="aspect-[16/10] w-full transition duration-700 group-hover:scale-105" :icon="$service->icon ?: 'scissors'" />
+                            <x-image :src="$service->image ? Storage::disk('public')->url($service->image) : null" :alt="$service->name" :art="$service->name" class="aspect-[16/10] w-full object-[50%_22%] transition duration-700 group-hover:scale-105" />
                             <div class="p-6">
                                 <h3 class="font-display text-2xl font-semibold">{{ $service->name }}</h3>
                                 <p class="mt-2 line-clamp-2 text-sm text-ink-500">{{ $service->short_description }}</p>

@@ -10,7 +10,7 @@
             <div class="lg:col-span-2">
                 <div class="relative">
                     <div class="absolute -right-4 -top-4 h-full w-full rounded-[2rem] border border-gold-300"></div>
-                    <x-image :src="$page->image ? Storage::disk('public')->url($page->image) : $settings->imageUrl('home_intro_image')" :alt="$page->title" class="relative aspect-[4/5] w-full rounded-[2rem] shadow-soft" icon="store" />
+                    <x-image :src="$page->image ? Storage::disk('public')->url($page->image) : $settings->imageUrl('home_intro_image')" :alt="$page->title" class="relative aspect-[4/5] w-full rounded-[2rem] shadow-soft" art="atelier" />
                 </div>
             </div>
             <div class="prose-boutique lg:col-span-3">{!! $page->content !!}</div>

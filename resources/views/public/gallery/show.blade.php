@@ -16,7 +16,7 @@
                     @forelse($design->images as $i => $image)
                         <img src="{{ $image->url() }}" alt="{{ $design->title }} photo {{ $i + 1 }}" class="absolute inset-0 h-full w-full object-cover transition duration-500" :class="active === {{ $i }} ? 'opacity-100' : 'opacity-0'">
                     @empty
-                        <x-image :src="null" :alt="$design->title" class="h-full w-full" />
+                        <x-image :src="null" :alt="$design->title" :art="[$design->category?->name, $design->title]" class="h-full w-full" />
                     @endforelse
                 </div>
                 @if($design->images->count() > 1)

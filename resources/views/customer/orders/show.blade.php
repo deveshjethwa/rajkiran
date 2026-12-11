@@ -25,7 +25,7 @@
                 <div class="card-header"><h2 class="card-title">Garments</h2></div>
                 @foreach($order->items as $item)
                     <div class="flex gap-4 border-b border-beige-100 p-5 last:border-0">
-                        <x-image :src="$item->design?->coverImage?->url()" :alt="$item->garment_name" class="h-20 w-16 shrink-0 rounded-xl" icon="shirt" />
+                        <x-image :src="$item->design?->coverImage?->url()" :alt="$item->garment_name" :art="$item->garment_name" class="h-20 w-16 shrink-0 rounded-xl" />
                         <div class="min-w-0 flex-1">
                             <div class="flex justify-between gap-2"><p class="font-display text-xl font-semibold">{{ $item->garment_name }} <span class="text-base font-normal text-ink-400">× {{ $item->quantity }}</span></p><p class="font-semibold">@money($item->line_total)</p></div>
                             <p class="text-xs text-ink-400">{{ collect([$item->category?->name, $item->design ? 'Design: '.$item->design->title : null, $item->fabric_details])->filter()->implode(' · ') }}</p>

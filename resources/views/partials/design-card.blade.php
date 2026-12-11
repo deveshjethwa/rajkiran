@@ -1,6 +1,6 @@
 <a href="{{ route('gallery.show', $design) }}" class="group block">
     <div class="relative aspect-[3/4] overflow-hidden rounded-2xl bg-beige-100 shadow-card transition-shadow duration-500 group-hover:shadow-soft" data-tilt="9">
-        <x-image :src="$design->coverImage?->url()" :alt="$design->title" class="h-full w-full transition duration-700 group-hover:scale-105" icon="shirt" />
+        <x-image :src="$design->coverImage?->url()" :alt="$design->title" :art="[$design->category?->name, $design->title]" class="h-full w-full transition duration-700 group-hover:scale-105" />
         <div class="absolute inset-0 bg-gradient-to-t from-ink-900/75 via-ink-900/0 to-transparent opacity-80 transition group-hover:opacity-100"></div>
         @if($design->is_featured)
             <span class="tilt-pop absolute left-3 top-3 rounded-full bg-gold-400/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">Featured</span>

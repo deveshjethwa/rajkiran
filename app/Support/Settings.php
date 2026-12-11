@@ -87,11 +87,7 @@ class Settings
                 ['title' => 'Stitching & Trial', 'text' => 'Our tailors craft your outfit and invite you for a fitting trial.'],
                 ['title' => 'Delivery', 'text' => 'Collect your perfectly finished outfit on the promised date.'],
             ],
-            'home_stats' => [
-                ['value' => '10+', 'label' => 'Years of Experience'],
-                ['value' => '5000+', 'label' => 'Happy Customers'],
-                ['value' => '300+', 'label' => 'Bridal Outfits'],
-            ],
+            'home_stats' => [],
             'footer_about' => 'RajKiran Tailors & Boutique crafts made-to-measure ladies wear — blouses, kurtis, suits, lehengas, gowns and bridal outfits — with care and perfect fitting.',
             'footer_copyright' => '',
             'seo_title' => 'RajKiran Tailors & Boutique | Ladies Tailoring & Designer Boutique',

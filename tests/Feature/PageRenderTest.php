@@ -9,6 +9,7 @@ use App\Models\Measurement;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\InvoiceService;
+use App\Support\Settings;
 use Database\Seeders\DatabaseSeeder;
 
 beforeEach(function () {
@@ -102,4 +103,25 @@ test('the back office does not load the public motion layer', function () {
     $this->actingAs($admin)->get(route('admin.dashboard'))
         ->assertOk()
         ->assertDontSee('data-experience', false);
+});
+
+test('the home hero uses the light silk theme', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-silk="light"', false)
+        ->assertSee('hero-light', false);
+});
+
+test('the phone action dock only offers actions the shop has set up', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('mobile-dock', false)
+        ->assertSee(route('appointments.create'), false)
+        ->assertDontSee('href="tel:', false);
+
+    app(Settings::class)->set(['shop_phone' => '9876543210']);
+
+    $this->get(route('contact'))
+        ->assertOk()
+        ->assertSee('href="tel:9876543210"', false);
 });

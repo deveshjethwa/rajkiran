@@ -1,6 +1,9 @@
-@props(['src' => null, 'alt' => '', 'icon' => 'flower-2', 'caption' => false])
+@props(['src' => null, 'alt' => '', 'icon' => 'flower-2', 'caption' => false, 'art' => null, 'eager' => false])
 @if($src)
-    <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy" decoding="async" {{ $attributes->merge(['class' => 'object-cover']) }}>
+    <img src="{{ $src }}" alt="{{ $alt }}" @if($eager) fetchpriority="high" @else loading="lazy" @endif decoding="async" {{ $attributes->merge(['class' => 'object-cover']) }}>
+@elseif($art !== null)
+    {{-- Bundled garment illustration until a photo is uploaded from the admin panel. --}}
+    <img src="{{ \App\Support\GarmentArt::url(...(array) $art) }}" alt="{{ $alt }}" width="720" height="960" @if($eager) fetchpriority="high" @else loading="lazy" @endif decoding="async" data-art {{ $attributes->merge(['class' => 'object-cover bg-cream-100']) }}>
 @else
     {{-- Decorative stand-in until a photo is uploaded from the admin panel. --}}
     <div {{ $attributes->merge(['class' => 'art-placeholder relative flex items-center justify-center overflow-hidden text-blush-500']) }} role="img" aria-label="{{ $alt }}">

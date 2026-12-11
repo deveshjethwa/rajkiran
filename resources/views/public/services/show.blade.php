@@ -8,7 +8,7 @@
     <section class="mx-auto max-w-7xl px-6 py-16">
         <div class="grid gap-12 lg:grid-cols-5">
             <div class="lg:col-span-3">
-                <x-image :src="$service->image ? Storage::disk('public')->url($service->image) : null" :alt="$service->name" class="aspect-[16/10] w-full rounded-3xl shadow-soft" :icon="$service->icon ?: 'scissors'" />
+                <x-image :src="$service->image ? Storage::disk('public')->url($service->image) : null" :alt="$service->name" :art="$service->name" class="aspect-[16/10] w-full rounded-3xl object-cover object-[50%_22%] shadow-soft" />
                 <div class="prose-boutique mt-10">{!! nl2br(e($service->description)) !!}</div>
             </div>
             <aside class="lg:col-span-2">

@@ -19,19 +19,31 @@
         (function (d) {
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             d.classList.add('js-motion');
-            try { if (sessionStorage.getItem('rk-intro')) d.classList.add('intro-seen'); } catch (e) {}
+            try { if (Date.now() - Number(localStorage.getItem('rk-intro') || 0) < 6048e5) d.classList.add('intro-seen'); } catch (e) {}
             /* Never leave content hidden if the motion script fails to load. */
             setTimeout(function () { if (!d.classList.contains('experience-ready')) d.classList.remove('js-motion'); }, 4000);
         })(document.documentElement);
     </script>
 </head>
-@php $darkHero = request()->routeIs('home'); @endphp
-<body class="min-h-screen" data-experience x-data="{ mobileNav: false, scrolled: window.scrollY > 24 }" @scroll.window="scrolled = window.scrollY > 24">
-    @if($darkHero)
-        <div id="intro-curtain" aria-hidden="true"><div class="text-center"><p class="monogram">RK</p><div class="needle-line"></div><p class="mt-4 text-[11px] uppercase tracking-[0.5em] text-cream-200/70">{{ $settings->shopName() }}</p></div></div>
+{{-- The home hero runs full-bleed under a transparent header. --}}
+@php $immersiveHero = request()->routeIs('home'); @endphp
+<body class="min-h-screen pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0" data-experience x-data="{ mobileNav: false, scrolled: window.scrollY > 24 }" @scroll.window="scrolled = window.scrollY > 24">
+    @if($immersiveHero)
+        {{-- First visit: shears cut the curtain open. Pure CSS, so it also clears itself without JavaScript. --}}
+        <div id="intro-curtain" aria-hidden="true">
+            <span class="curtain-half is-left"></span>
+            <span class="curtain-half is-right"></span>
+            <span class="curtain-seam"></span>
+            <span class="curtain-shears">@include('partials.tailor.scissors', ['class' => 'h-full w-full'])</span>
+            <div class="curtain-brand text-center">
+                <p class="monogram">RK</p>
+                <p class="mt-3 text-[11px] uppercase tracking-[0.5em] text-ink-500">{{ $settings->shopName() }}</p>
+            </div>
+        </div>
     @endif
+    <div class="tape-progress" aria-hidden="true"><span></span></div>
     {{-- Top announcement bar --}}
-    <div class="hidden bg-ink-900 text-cream-200 md:block">
+    <div class="hidden bg-blush-800 text-cream-100 md:block">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-2 text-xs tracking-wide">
             <div class="flex items-center gap-5">
                 @if($settings->get('shop_phone'))<a href="tel:{{ $settings->get('shop_phone') }}" class="flex items-center gap-1.5 hover:text-gold-200"><x-icon name="phone" class="h-3.5 w-3.5" /> {{ $settings->get('shop_phone') }}</a>@endif
@@ -41,7 +53,7 @@
         </div>
     </div>
 
-    <header class="sticky top-0 z-40 transition duration-300" :class="scrolled ? 'bg-cream-50/95 shadow-card backdrop-blur' : '{{ $darkHero ? 'on-dark bg-transparent' : 'bg-cream-100/80 backdrop-blur' }}'">
+    <header class="sticky top-0 z-40 transition duration-300" :class="scrolled ? 'bg-cream-50/95 shadow-card backdrop-blur' : '{{ $immersiveHero ? 'bg-transparent' : 'bg-cream-100/80 backdrop-blur' }}'">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3.5 sm:px-6">
             <a href="{{ route('home') }}" aria-label="{{ $settings->shopName() }} home">@include('partials.logo')</a>
 
@@ -106,7 +118,7 @@
         </aside>
     </div>
 
-    <main @class(['-mt-[72px]' => $darkHero])>
+    <main @class(['-mt-[72px]' => $immersiveHero])>
         @yield('content')
     </main>
 
@@ -170,10 +182,12 @@
     {{-- Floating WhatsApp --}}
     @if($settings->whatsappNumber())
         <a href="{{ \App\Support\WhatsAppLink::shop('Hello '.$settings->shopName().', I would like to know more about your tailoring services.') }}" target="_blank" rel="noopener"
-           class="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl ring-4 ring-white/70 transition hover:scale-105" aria-label="Chat on WhatsApp">
+           class="fixed bottom-5 right-5 z-40 hidden h-14 w-14 md:flex items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl ring-4 ring-white/70 transition hover:scale-105" aria-label="Chat on WhatsApp">
             <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8.2 8.2 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1 2.5 5.9 5.9 0 0 0 1.2 3.1 13.5 13.5 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.8a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.1-.3-.2-.6-.4ZM12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.3-.4a9.8 9.8 0 1 1 8.4 4.6Zm8.4-18.2A11.8 11.8 0 0 0 1.9 17.9L.2 24l6.3-1.6a11.8 11.8 0 0 0 5.6 1.4 11.8 11.8 0 0 0 8.3-20.2Z"/></svg>
         </a>
     @endif
+
+    @include('partials.mobile-dock')
 
     @include('partials.ui')
     @stack('scripts')

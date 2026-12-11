@@ -60,7 +60,7 @@
 
 @layer base {
     html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-    body { @apply bg-cream-100 text-ink-800 font-sans antialiased; }
+    body { @apply bg-cream-100 text-ink-800 font-sans antialiased; overflow-x: clip; }
     h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
     [x-cloak] { display: none !important; }
     ::selection { @apply bg-blush-200 text-ink-900; }
@@ -145,7 +145,7 @@
 /* ---------- Public experience layer (3D & motion) ---------- */
 @layer components {
     /* Scroll reveals: content is visible by default and only hidden once JS is running. */
-    .js-motion [data-reveal] { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--i, 0) * 90ms); }
+    .js-motion [data-reveal] { opacity: 0; transform: translate3d(0, 20px, 0); transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--i, 0) * 70ms); }
     .js-motion [data-reveal='zoom'] { transform: scale(.94); }
     .js-motion [data-reveal='left'] { transform: translate3d(-40px, 0, 0); }
     .js-motion [data-reveal='right'] { transform: translate3d(40px, 0, 0); }
@@ -156,7 +156,7 @@
     .line-mask > span { display: inline-block; animation: line-up 1.1s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 120ms + 250ms); }
 
     /* 3D tilt cards with a moving glare. */
-    [data-tilt] { transform-style: preserve-3d; transition: transform .5s cubic-bezier(.22,1,.36,1); will-change: transform; }
+    [data-tilt] { transform-style: preserve-3d; transition: transform .5s cubic-bezier(.22,1,.36,1); }
     [data-tilt]:hover { transition-duration: .12s; }
     .tilt-glare { pointer-events: none; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .4s; background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 255 255 / .35), transparent 55%); mix-blend-mode: soft-light; }
     [data-tilt]:hover .tilt-glare { opacity: 1; }
@@ -166,13 +166,12 @@
 
     /* Silk hero */
     .hero-silk { background: radial-gradient(120% 90% at 70% 40%, #7a2c37 0%, #3d1419 55%, #1f0b0e 100%); }
-    .hero-silk canvas { opacity: 0; transition: opacity 1.4s ease; }
-    .hero-silk canvas.is-ready { opacity: 1; }
+    .hero-light { background: radial-gradient(120% 90% at 70% 40%, #fbe4e7 0%, #f8eae4 45%, #fffaf5 100%); }
+    .hero-silk canvas, .hero-light canvas { opacity: 0; transition: opacity 1.4s ease; }
+    .hero-silk canvas.is-ready, .hero-light canvas.is-ready { opacity: 1; }
+    .text-outline-wine { -webkit-text-stroke: 1px var(--color-blush-700); color: transparent; }
     .text-outline { -webkit-text-stroke: 1px rgb(236 216 164 / .85); color: transparent; }
 
-    /* Floating 3D frame for banner imagery */
-    .frame-3d { transform: perspective(1400px) rotateY(-14deg) rotateX(4deg); transform-style: preserve-3d; animation: float-3d 9s ease-in-out infinite; }
-    .frame-3d::before { content: ''; position: absolute; inset: -14px; border-radius: 999px 999px 2rem 2rem; border: 1px solid rgb(223 192 122 / .55); transform: translateZ(-40px); }
 
     /* Ring carousel */
     .ring-stage { perspective: 1600px; }
@@ -190,36 +189,150 @@
     /* Spinning thread spool badge */
     .spin-slow { animation: spin 22s linear infinite; }
 
-    /* First-visit curtain. It hides itself even if JavaScript never runs. */
-    #intro-curtain { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #2a1f1d; animation: curtain-out .9s cubic-bezier(.76,0,.24,1) 1.6s forwards; }
-    #intro-curtain .monogram { font-family: var(--font-display); font-size: 4rem; color: var(--color-gold-200); letter-spacing: .1em; animation: fade-up .8s cubic-bezier(.22,1,.36,1) both; }
-    #intro-curtain .needle-line { height: 1px; width: 0; margin: 1rem auto 0; background: linear-gradient(90deg, transparent, var(--color-gold-300), transparent); animation: stitch-in 1.1s .3s cubic-bezier(.22,1,.36,1) forwards; }
     .intro-seen #intro-curtain { display: none; }
 
     .grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 }
 
-/* Header over the dark hero. Unlayered so it outranks Tailwind utility colours. */
-.on-dark .nav-link, .on-dark .header-link { color: var(--color-cream-100); }
-.on-dark .nav-link:hover, .on-dark .nav-link.active { color: var(--color-gold-200); }
-.on-dark .logo-name { color: var(--color-cream-100); }
-.on-dark .logo-sub { color: var(--color-gold-200); }
-.on-dark .btn-icon { color: var(--color-cream-100); }
-.on-dark .btn-icon:hover { background: rgb(255 255 255 / .1); }
 
 @keyframes line-up { from { transform: translateY(110%); } to { transform: none; } }
-@keyframes float-3d { 0%, 100% { transform: perspective(1400px) rotateY(-14deg) rotateX(4deg) translateY(0); } 50% { transform: perspective(1400px) rotateY(-8deg) rotateX(2deg) translateY(-14px); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes curtain-out { to { transform: translateY(-100%); visibility: hidden; } }
-@keyframes stitch-in { to { width: 12rem; } }
 
 @media (prefers-reduced-motion: reduce) {
-    .line-mask > span, .frame-3d, .marquee, .spin-slow, #intro-curtain { animation: none !important; }
+    .line-mask > span, .marquee, .spin-slow, .halo-spin, .float-soft, .atelier-float, .spool3d, .cloth-wave, .needle-bob, .atelier-dust { animation: none !important; }
     #intro-curtain { display: none; }
 }
 
 @media print {
     .no-print { display: none !important; }
     body { background: white; }
+}
+
+/* ---------- Tailoring props: shears, spool, cut line, swatch book, tape ---------- */
+@property --snip { syntax: '<angle>'; inherits: true; initial-value: 14deg; }
+
+@layer components {
+    /* Shears: both blades pivot on the SVG origin. */
+    .scissors-svg { overflow: visible; }
+    .scissors-svg .blade-a, .scissors-svg .blade-b { transform-box: view-box; transform-origin: 0 0; }
+    .scissors-svg .blade-a { transform: rotate(calc(var(--snip) * -1)); }
+    .scissors-svg .blade-b { transform: rotate(var(--snip)); }
+    [data-snip].is-snipping { animation: snip .8s cubic-bezier(.6, 0, .3, 1); }
+    .is-paused, .is-paused * { animation-play-state: paused !important; }
+
+    .float-soft { transform-style: preserve-3d; animation: float-soft 7s ease-in-out infinite; }
+    .halo-spin { animation: halo-spin 40s linear infinite; }
+
+    /* Hero still life. The stage is a fixed 400×500 box, scaled down on phones. */
+    .atelier-frame { position: relative; width: 310px; height: 360px; margin: 1.5rem auto 0; }
+    .atelier { position: absolute; left: 30px; top: 0; width: 400px; height: 500px; perspective: 1400px; transform-origin: 0 0; scale: .7; }
+    .atelier-rig { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(6deg) rotateY(-16deg); }
+    .atelier-float { position: absolute; inset: 0; transform-style: preserve-3d; animation: atelier-float 9s ease-in-out infinite; }
+    .atelier-layer { position: absolute; transform-style: preserve-3d; transform: translateZ(calc(var(--z, 0) * var(--spread, 1) * 1px)); }
+    .atelier-dust { width: 7px; height: 7px; border-radius: 999px; background: radial-gradient(circle, #fff3c4, #c9a24a 60%, transparent 72%); box-shadow: 0 0 14px #e7c35a; animation: twinkle 3.2s ease-in-out infinite; animation-delay: calc(var(--d, 0) * .55s); }
+    .cloth-wave { transform-origin: 212px 430px; animation: cloth-wave 6s ease-in-out infinite; }
+    .needle-bob { animation: needle-bob 1.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+
+    /* CSS 3D thread spool filling an 84×120 box. */
+    .spool-tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-16deg) rotateZ(10deg); }
+    .spool3d { position: absolute; inset: 0; transform-style: preserve-3d; animation: spool-turn 7s linear infinite; }
+    .spool-face { position: absolute; top: 12px; left: 35.5px; width: 13px; height: 94px; background: repeating-linear-gradient(170deg, #b01e2e 0 2px, #d6434f 2px 3.5px, #8e1424 3.5px 5px); transform: rotateY(calc(var(--k) * 20deg)) translateZ(34px); }
+    .spool-cap { position: absolute; left: -2px; width: 88px; height: 88px; border-radius: 999px; transform: rotateX(90deg); background: radial-gradient(circle, #2b190f 0 6px, #c99462 7px 17px, #a56f43 18px, #7a4e2e 78%, #4b2e1e 100%); box-shadow: inset 0 0 0 2px rgb(0 0 0 / .18); }
+    .spool-cap.is-bottom { background: radial-gradient(circle, #2b190f 0 6px, #7a4e2e 7px, #4b2e1e 100%); }
+    .spool-shade { position: absolute; left: 8px; top: 12px; width: 68px; height: 94px; pointer-events: none; transform: translateZ(35px); background: linear-gradient(90deg, rgb(0 0 0 / .5), transparent 30%, rgb(255 255 255 / .3) 47%, transparent 62%, rgb(0 0 0 / .55)); }
+
+    /* Cut line: shears snip along a dashed line as it scrolls through. */
+    .cutline { --p: 0; position: relative; height: 104px; max-width: 80rem; margin: 0 auto; overflow: hidden; }
+    .cutline-track { position: absolute; left: 1.5rem; right: 1.5rem; top: 50%; border-top: 2px dashed rgb(184 138 54 / .6); }
+    .cutline-cut { position: absolute; left: 1.5rem; top: calc(50% - 3px); height: 7px; width: calc((100% - 3rem) * var(--p)); border-radius: 4px; background: linear-gradient(rgb(42 31 29 / .38), rgb(42 31 29 / .06)); box-shadow: 0 1px 0 rgb(255 255 255 / .9); }
+    .cutline-shears { position: absolute; top: 50%; left: calc(1.5rem + (100% - 3rem) * var(--p)); width: 128px; height: 128px; transform: translate(calc(-50% + 15px), -50%); }
+    .cutline-shears svg { rotate: 90deg; filter: drop-shadow(0 8px 10px rgb(42 31 29 / .25)); }
+    .cutline-label { position: absolute; right: 1.75rem; top: calc(50% - 1.75rem); font-size: 10px; letter-spacing: .35em; text-transform: uppercase; color: var(--color-ink-400); }
+
+    /* Fabric swatch book. */
+    .swatch-stage { perspective: 1400px; }
+    .swatch-fan { --open: 1; --fan-step: 12deg; position: relative; height: 30rem; transform: rotateX(12deg); transform-style: preserve-3d; }
+    .js-motion .swatch-fan { --open: 0; }
+    .swatch { --lift: 0rem; position: absolute; left: 50%; bottom: 2.5rem; width: 8.5rem; height: 23rem; margin-left: -4.25rem; overflow: hidden; cursor: pointer; border-radius: 1.2rem 1.2rem .8rem .8rem; transform-origin: 50% calc(100% - 2rem); transform: rotate(calc((var(--k) - (var(--n) - 1) / 2) * var(--open) * var(--fan-step))) translateY(var(--lift)) translateZ(calc(var(--k) * 2px)); transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s; box-shadow: 0 22px 40px -20px rgb(42 31 29 / .6), inset 0 0 0 1px rgb(255 255 255 / .14); }
+    .swatch:hover, .swatch:focus { --lift: -2.25rem; outline: none; box-shadow: 0 34px 50px -20px rgb(42 31 29 / .7), inset 0 0 0 1px rgb(255 255 255 / .3); }
+    .swatch::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .3) 48%, transparent 60%) 100% 0 / 260% 100%; transition: background-position 1s cubic-bezier(.22, 1, .36, 1); }
+    .swatch:hover::after { background-position: 0 0; }
+    .swatch-label { position: absolute; top: 1.4rem; left: .75rem; z-index: 1; writing-mode: vertical-rl; rotate: 180deg; font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; letter-spacing: .04em; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .35); }
+    .swatch-pinked { position: absolute; top: -1px; left: 0; right: 0; height: 10px; background: conic-gradient(from -45deg at 50% 100%, var(--color-cream-50) 90deg, transparent 0) 0 0 / 12px 10px; }
+    .swatch-rivet { position: absolute; left: 50%; bottom: calc(4.5rem - 11px); width: 22px; height: 22px; margin-left: -11px; border-radius: 999px; transform: translateZ(40px); background: radial-gradient(circle at 35% 30%, #fff3c4, #c9a24a 55%, #7a5a1c); box-shadow: 0 3px 8px rgb(0 0 0 / .35); }
+    .swatch-silk { background: radial-gradient(#e7c35a 1.3px, transparent 1.8px) 0 0 / 14px 14px, linear-gradient(115deg, #6d0f1c, #b02a3f 42%, #7a1626 56%, #b02a3f); }
+    .swatch-velvet { background: radial-gradient(circle at 30% 18%, #4f8a6b, #163a2a 60%, #0b2117); }
+    .swatch-georgette { background: repeating-linear-gradient(100deg, rgb(255 255 255 / .12) 0 2px, transparent 2px 6px), linear-gradient(160deg, #a77fcc, #5d3a86); }
+    .swatch-organza { background: linear-gradient(125deg, rgb(255 255 255 / .75), rgb(255 255 255 / 0) 45%), linear-gradient(160deg, #fbe0e6, #eeb4c0); }
+    .swatch-brocade { background: radial-gradient(circle, #7a4d12 2px, transparent 3px) 0 0 / 16px 16px, radial-gradient(circle, #fff1bf 1px, transparent 1.6px) 8px 8px / 16px 16px, linear-gradient(135deg, #e9c56b, #b88a36 50%, #f0d68e); }
+    .swatch-cotton { background: radial-gradient(#b5452d 2.2px, transparent 2.8px) 0 0 / 20px 20px, radial-gradient(#2f5d7a 1.6px, transparent 2.2px) 10px 10px / 20px 20px, #f6ead2; }
+    .swatch-net { background: repeating-linear-gradient(45deg, rgb(255 255 255 / .35) 0 1px, transparent 1px 7px), repeating-linear-gradient(-45deg, rgb(255 255 255 / .35) 0 1px, transparent 1px 7px), linear-gradient(160deg, #2b3a72, #141c42); }
+    .swatch-chiffon { background: repeating-radial-gradient(circle at 120% 120%, rgb(255 255 255 / .18) 0 6px, transparent 6px 18px), linear-gradient(160deg, #ffd8bd, #ef8d6c); }
+    .swatch-organza .swatch-label, .swatch-cotton .swatch-label, .swatch-chiffon .swatch-label { color: var(--color-ink-900); text-shadow: none; }
+
+    /* Measuring-tape scroll progress. */
+    .tape-progress { --scroll: 0; position: fixed; inset: 0 0 auto 0; z-index: 60; height: 7px; pointer-events: none; }
+    .tape-progress span { display: block; height: 100%; clip-path: inset(0 calc((1 - var(--scroll)) * 100%) 0 0); box-shadow: 0 1px 4px rgb(0 0 0 / .2); background: repeating-linear-gradient(90deg, rgb(59 42 18 / .8) 0 1px, transparent 1px 50px), repeating-linear-gradient(90deg, rgb(59 42 18 / .55) 0 1px, transparent 1px 10px) 0 0 / 100% 55% no-repeat, linear-gradient(#f3d676, #d9ac3c); }
+
+    /* Thread trailing the pointer. */
+    #thread-cursor { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
+
+    /* First visit: shears cut the curtain open; everything here runs on CSS timers. */
+    #intro-curtain { position: fixed; inset: 0; z-index: 100; overflow: hidden; cursor: pointer; animation: curtain-gone 0s linear 1.65s forwards; }
+    .curtain-half { position: absolute; top: 0; bottom: 0; width: 50.5%; background: repeating-linear-gradient(90deg, rgb(138 59 71 / .05) 0 2px, transparent 2px 46px), radial-gradient(120% 80% at 50% 40%, #fdf0f1, #f6e6dc 75%); animation: curtain-left .75s cubic-bezier(.76, 0, .24, 1) .85s forwards; }
+    .curtain-half.is-left { left: 0; }
+    .curtain-half.is-right { right: 0; animation-name: curtain-right; }
+    .curtain-seam { position: absolute; left: 50%; top: 0; height: 100%; border-left: 2px dashed rgb(184 138 54 / .8); clip-path: inset(0 0 100% 0); animation: seam-draw .6s cubic-bezier(.65, 0, .35, 1) .2s forwards, fade-out .2s .85s forwards; }
+    .curtain-shears { position: absolute; left: 50%; top: 0; width: 170px; height: 170px; margin: -85px 0 0 -85px; translate: 0 -12vh; animation: shears-down .6s cubic-bezier(.65, 0, .35, 1) .2s forwards, snip-fast .2s linear 3; }
+    .curtain-shears svg { rotate: 180deg; filter: drop-shadow(0 10px 18px rgb(109 47 57 / .3)); }
+    .curtain-brand { position: absolute; inset: 0; display: grid; place-content: center; animation: fade-up .5s cubic-bezier(.22, 1, .36, 1) both, fade-out .25s .8s forwards; }
+    .curtain-brand .monogram { font-family: var(--font-display); font-size: 4.5rem; line-height: 1; color: var(--color-blush-700); letter-spacing: .1em; }
+}
+
+@media (min-width: 640px) {
+    .atelier-frame { width: 400px; height: 500px; }
+    .atelier { left: 0; scale: 1; }
+}
+@media (max-width: 639px) {
+    /* Horizontal, snapping card rows instead of tall stacks. */
+    .swipe-row { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -1.25rem; padding: .5rem 1.25rem 1.25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .swipe-row::-webkit-scrollbar { display: none; }
+    .cutline { height: 84px; }
+    .cutline-label { display: none; }
+    .swatch-fan { --fan-step: 8deg; height: 24rem; }
+    .swatch { width: 6.5rem; height: 18rem; margin-left: -3.25rem; }
+}
+
+@keyframes snip { 0%, 100% { --snip: 14deg; } 25% { --snip: 1deg; } 55% { --snip: 18deg; } 80% { --snip: 2deg; } }
+@keyframes snip-fast { 0%, 100% { --snip: 18deg; } 50% { --snip: 1deg; } }
+@keyframes float-soft { 0%, 100% { transform: rotate(var(--r, 0deg)) translateY(0); } 50% { transform: rotate(var(--r, 0deg)) translateY(-14px); } }
+@keyframes halo-spin { to { rotate: 360deg; } }
+@keyframes atelier-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -12px, 0); } }
+@keyframes twinkle { 0%, 100% { opacity: .25; scale: .7; } 50% { opacity: 1; scale: 1.15; } }
+@keyframes cloth-wave { 0%, 100% { transform: skewY(0deg) scaleY(1); } 50% { transform: skewY(-2.5deg) scaleY(1.03); } }
+@keyframes needle-bob { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-5px, 20px); } }
+@keyframes spool-turn { to { transform: rotateY(360deg); } }
+@keyframes curtain-left { to { transform: translateX(-101%); } }
+@keyframes curtain-right { to { transform: translateX(101%); } }
+@keyframes curtain-gone { to { visibility: hidden; } }
+@keyframes seam-draw { to { clip-path: inset(0 0 0 0); } }
+@keyframes shears-down { to { translate: 0 112vh; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* Phone action dock. */
+@layer components {
+    .mobile-dock { position: fixed; inset: auto 0 0 0; z-index: 45; padding: .35rem .5rem calc(.35rem + env(safe-area-inset-bottom)); background: rgb(255 253 249 / .98); border-top: 1px solid rgb(233 220 203 / .9); box-shadow: 0 -10px 30px -18px rgb(42 31 29 / .35); }
+    .dock-item { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .3rem 0; font-size: 10.5px; font-weight: 500; letter-spacing: .04em; color: var(--color-ink-700); }
+    .dock-item .dock-icon { display: flex; height: 2rem; width: 2rem; align-items: center; justify-content: center; border-radius: 999px; transition: background .2s, color .2s; }
+    .dock-item.is-active { color: var(--color-blush-700); }
+    .dock-item.is-active .dock-icon { background: var(--color-blush-50); }
+    .dock-item.is-primary { color: var(--color-blush-800); }
+    .dock-item.is-primary .dock-icon { height: 2.6rem; width: 2.6rem; margin-top: -1.1rem; color: #fff; background: linear-gradient(135deg, var(--color-blush-600), var(--color-blush-800)); box-shadow: 0 8px 18px -6px rgb(109 47 57 / .55), 0 0 0 4px var(--color-cream-50); }
+    .dock-item:active .dock-icon { transform: scale(.92); }
+}
+
+@utility no-scrollbar {
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
 }
